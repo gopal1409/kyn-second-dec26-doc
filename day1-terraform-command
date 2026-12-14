@@ -1,0 +1,689 @@
+he standard Terraform workflow is:
+1. Write configuration
+   
+   Create .tf files containing providers, resources, variables, outputs and modules.
+2. Initialize
+   
+   terraform init
+   
+   Download providers and initialize the backend.
+3. Format and validate
+   
+   terraform fmt
+   
+   terraform validate
+4. Generate execution plan
+   
+   terraform plan
+   
+   Preview infrastructure changes.
+5. Deploy infrastructure
+   
+   terraform apply
+   
+   Create or update infrastructure.
+6. Manage state
+   
+   terraform state list
+   
+   Inspect Terraform-managed resources.
+7. Destroy infrastructure
+   
+   terraform destroy
+   
+   Remove managed infrastructure.
+
+2. Basic Terraform commands
+Command	Explanation
+terraform	Displays Terraform command help.
+terraform version	Displays installed Terraform version.
+terraform -help	Displays general help.
+terraform help init	Displays help for the init command.
+terraform -chdir=project init	Runs Terraform from another directory.
+terraform providers	Displays provider requirements.
+terraform console	Opens an interactive Terraform expression console.
+
+Examples:
+terraform version
+
+terraform -help
+
+terraform help plan
+
+terraform providers
+
+terraform -chdir=dev init
+
+
+3. Initialization commands – terraform init
+The init command initializes a Terraform working directory.
+Command	Explanation
+terraform init	Initializes the working directory.
+terraform init -upgrade	Upgrades providers and modules within configured constraints.
+terraform init -reconfigure	Reconfigures the backend without migrating existing state.
+terraform init -migrate-state	Migrates existing state to a newly configured backend.
+terraform init -backend=false	Initializes without configuring a backend.
+terraform init -get=false	Skips downloading child modules.
+terraform init -input=false	Disables interactive input.
+terraform init -lockfile=readonly	Prevents changes to the dependency lock file.
+
+Example:
+terraform init
+terraform init -upgrade
+terraform init -reconfigure
+
+
+Important: terraform init -upgrade can update provider versions within your version constraints. Review the resulting .terraform.lock.hcl changes before committing them.
+4. Formatting and validation commands
+These commands help maintain clean and valid Terraform code.
+Command	Explanation
+terraform fmt	Formats Terraform configuration files.
+terraform fmt -recursive	Formats files in subdirectories.
+terraform fmt -check	Checks whether files are formatted correctly.
+terraform fmt -diff	Displays formatting differences.
+terraform validate	Validates configuration syntax and internal consistency.
+terraform validate -json	Returns validation results in JSON format.
+
+Examples:
+terraform fmt
+
+terraform fmt -recursive
+
+terraform fmt -check
+
+terraform fmt -diff
+
+terraform validate
+
+
+Difference:
+- terraform fmt: Corrects formatting.
+- terraform validate: Checks configuration correctness.
+- Neither command verifies that your cloud infrastructure can actually be deployed.
+5. Terraform plan commands
+The plan command previews infrastructure changes without applying them.
+Command	Explanation
+terraform plan	Generates an execution plan.
+terraform plan -out=tfplan	Saves the execution plan to a file.
+terraform plan -destroy	Generates a plan to destroy infrastructure.
+terraform plan -refresh-only	Plans state updates based on remote infrastructure.
+"terraform plan -var=""env=dev"""	Passes a variable through the CLI.
+"terraform plan -var-file=""dev.tfvars"""	Uses a specific variable file.
+terraform plan -target=RESOURCE	Targets a specific resource.
+terraform plan -replace=RESOURCE	Plans to replace a particular resource.
+terraform plan -parallelism=5	Limits concurrent operations.
+terraform plan -lock=false	Disables state locking.
+
+Examples:
+terraform plan
+
+terraform plan -out=tfplan
+
+terraform plan -var-file="dev.tfvars"
+
+terraform plan -var="environment=dev"
+
+terraform plan -destroy
+
+terraform plan -replace=aws_instance.web
+
+
+Understanding the plan symbols
+Symbol	Meaning
++	Create resource
+-	Destroy resource
+~	Update resource in place
+-/+	Destroy and recreate resource
+<=	Read data source
+
+Example:
++ aws_instance.web
+~ aws_instance.app
+- aws_instance.old
+
+
+6. Terraform apply commands
+The apply command executes infrastructure changes.
+Command	Explanation
+terraform apply	Generates plan and applies changes after approval.
+terraform apply -auto-approve	Applies without interactive approval.
+terraform apply tfplan	Applies a previously saved plan.
+"terraform apply -var-file=""dev.tfvars"""	Applies using a specific variable file.
+"terraform apply -var=""environment=dev"""	Passes a variable directly.
+terraform apply -target=RESOURCE	Applies changes targeting a specific resource.
+terraform apply -replace=RESOURCE	Replaces a particular resource.
+terraform apply -parallelism=10	Sets the maximum concurrent operations.
+terraform apply -refresh-only	Updates state to reflect remote infrastructure.
+
+Examples:
+terraform apply
+
+terraform apply -auto-approve
+
+terraform apply -var-file="dev.tfvars"
+
+terraform apply tfplan
+
+
+Production caution
+Always review the plan before applying production infrastructure. A saved plan can contain sensitive values, so protect its storage and access.
+7. Terraform destroy commands
+The destroy command removes infrastructure managed by Terraform.
+Command	Explanation
+terraform destroy	Destroys all managed resources.
+terraform destroy -auto-approve	Destroys without approval.
+terraform destroy -target=RESOURCE	Targets a particular resource for destruction.
+terraform plan -destroy	Previews destruction without executing it.
+
+Examples:
+terraform destroy
+
+terraform destroy -auto-approve
+
+terraform destroy -target=aws_instance.web
+
+
+Best practice: Always run terraform plan -destroy before deleting production infrastructure.
+8. Terraform variable commands
+Terraform variables allow you to parameterize infrastructure configurations.
+Command	Explanation
+"terraform plan -var=""name=value"""	Supplies a variable.
+"terraform plan -var-file=""dev.tfvars"""	Supplies variables from a file.
+"terraform apply -var-file=""prod.tfvars"""	Applies with production variables.
+"terraform plan -var-file=""terraform.tfvars"""	Explicitly specifies the default variable file.
+
+Example:
+terraform plan -var="resource_group_name=rg-gopal"
+
+terraform plan -var-file="dev.tfvars"
+
+terraform apply -var-file="prod.tfvars"
+
+
+Variable file loading priority:
+1. terraform.tfvars
+2. terraform.tfvars.json
+3. *.auto.tfvars
+4. *.auto.tfvars.json
+5. -var and -var-file arguments (command-line order matters).
+Environment variables:
+# Linux
+export TF_VAR_environment="dev"
+
+# PowerShell
+$env:TF_VAR_environment = "dev"
+
+
+9. Terraform output commands
+The output command displays output values defined in Terraform.
+Command	Explanation
+terraform output	Displays all root module outputs.
+terraform output public_ip	Displays a particular output.
+terraform output -json	Displays outputs in JSON format.
+terraform output -raw public_ip	Displays a raw string value.
+
+Examples:
+terraform output
+
+terraform output public_ip
+
+terraform output -json
+
+terraform output -raw public_ip
+
+
+Example output definition:
+output "public_ip" {
+  value = aws_instance.web.public_ip
+}
+
+
+10. Terraform state management commands
+Terraform state maintains the mapping between configuration and real infrastructure.
+Important for DevOps engineers
+Command	Explanation
+terraform state list	Lists all resources in state.
+terraform state show RESOURCE	Displays details of a resource.
+terraform state pull	Downloads current state from the backend.
+terraform state push FILE	Pushes a local state file to the backend.
+terraform state mv OLD NEW	Moves a resource address in state.
+terraform state rm RESOURCE	Removes a resource from state without destroying it.
+terraform state replace-provider OLD NEW	Replaces a provider reference in state.
+
+Examples:
+terraform state list
+
+terraform state show aws_instance.web
+
+terraform state pull
+
+terraform state mv \
+  aws_instance.web \
+  aws_instance.application
+
+terraform state rm aws_instance.web
+
+
+Important differences:
+- terraform state rm: Removes tracking, not the real infrastructure.
+- terraform destroy: Deletes the actual infrastructure.
+- terraform state mv: Changes the Terraform address without recreating the resource.
+Protect state files because they may contain passwords, tokens and other sensitive information.
+11. Terraform workspace commands
+Workspaces allow multiple state instances for the same configuration.
+Command	Explanation
+terraform workspace list	Lists workspaces.
+terraform workspace show	Displays the current workspace.
+terraform workspace new dev	Creates a workspace.
+terraform workspace select dev	Switches workspace.
+terraform workspace select -or-create dev	Selects or creates a workspace.
+terraform workspace delete dev	Deletes a workspace.
+
+Example:
+terraform workspace list
+
+terraform workspace new dev
+
+terraform workspace new test
+
+terraform workspace new prod
+
+terraform workspace select dev
+
+terraform workspace show
+
+terraform workspace delete test
+
+
+Typical environment workflow:
+DEV
+
+dev.tfvars
+
+
+TEST
+
+test.tfvars
+
+
+PROD
+
+prod.tfvars
+
+
+
+Each workspace has a separate state for the same configuration.
+
+Example:
+terraform workspace select dev
+terraform plan -var-file="dev.tfvars"
+terraform apply -var-file="dev.tfvars"
+
+
+Note: Workspaces are not a complete environment-isolation or access-control mechanism. Separate configurations and backends may be preferable for production.
+12. Terraform import commands
+Import allows Terraform to start managing existing infrastructure.
+Command	Explanation
+terraform import ADDRESS ID	Imports an existing resource into state.
+terraform import -config=DIR ADDRESS ID	Imports using configuration in a specified directory.
+
+Example – AWS:
+terraform import aws_instance.web i-0123456789abcdef0
+
+
+Example – Azure:
+terraform import azurerm_resource_group.example \
+  /subscriptions/SUBSCRIPTION_ID/resourceGroups/rg-gopal
+
+
+Example – GCP:
+terraform import google_compute_instance.vm \
+  projects/PROJECT_ID/zones/us-central1-a/instances/vm-gopal
+
+
+Important: The import command updates state, but you must also create the corresponding Terraform resource configuration. Review the configuration and run terraform plan afterward.
+13. Terraform refresh commands
+Command	Explanation
+terraform plan -refresh-only	Previews state updates from remote infrastructure.
+terraform apply -refresh-only	Updates state without changing infrastructure.
+terraform plan -refresh=false	Skips refreshing remote objects during planning.
+
+Example:
+terraform plan -refresh-only
+
+terraform apply -refresh-only
+
+
+The older terraform refresh command is deprecated. Prefer the refresh-only workflow.
+14. Terraform providers and modules commands
+Command	Explanation
+terraform providers	Displays required providers.
+terraform providers lock	Updates provider dependency lock selections.
+terraform providers mirror DIR	Copies provider packages to a local mirror.
+terraform get	Downloads and updates child modules.
+terraform init -upgrade	Updates providers and modules within constraints.
+
+Example:
+terraform providers
+
+terraform providers lock
+
+terraform get
+
+terraform init -upgrade
+
+
+15. Terraform graph and console commands
+Command	Explanation
+terraform graph	Generates a dependency graph in DOT format.
+terraform graph -type=plan	Generates a plan dependency graph.
+terraform console	Opens an interactive expression console.
+
+Examples:
+terraform graph
+
+terraform graph -type=plan
+
+terraform console
+
+
+Inside the console:
+2 + 3
+
+upper("gopal")
+
+length(["dev", "test", "prod"])
+
+var.environment
+
+
+You can render the DOT output using Graphviz:
+terraform graph | dot -Tpng -o terraform-graph.png
+
+
+16. Terraform debugging commands
+Terraform supports detailed logging to investigate errors.
+Command	Explanation
+terraform -help	Displays general help.
+terraform validate	Checks configuration.
+terraform providers	Checks provider requirements.
+terraform console	Tests expressions.
+terraform show	Displays a plan or state snapshot.
+
+Enable debugging:
+# Linux
+export TF_LOG=DEBUG
+export TF_LOG_PATH=terraform.log
+
+terraform plan
+
+
+PowerShell:
+$env:TF_LOG = "DEBUG"
+$env:TF_LOG_PATH = "terraform.log"
+
+terraform plan
+
+
+Available logging levels:
+- TRACE
+- DEBUG
+- INFO
+- WARN
+- ERROR
+Disable logging:
+unset TF_LOG
+
+
+PowerShell:
+Remove-Item Env:TF_LOG
+
+
+Be careful: Terraform logs can contain sensitive information.
+17. Terraform locking commands
+Command	Explanation
+terraform force-unlock LOCK_ID	Manually releases a state lock.
+terraform plan -lock-timeout=5m	Waits for a lock for up to five minutes.
+terraform apply -lock-timeout=5m	Waits for state locking during apply.
+terraform plan -lock=false	Disables locking.
+
+Example:
+terraform plan -lock-timeout=5m
+
+terraform apply -lock-timeout=5m
+
+terraform force-unlock LOCK_ID
+
+
+Never use force-unlock unless you have confirmed that the lock belongs to an operation that is no longer running.
+18. Terraform lifecycle and replacement commands
+Command	Explanation
+terraform plan -replace=RESOURCE	Plans resource replacement.
+terraform apply -replace=RESOURCE	Replaces a resource.
+terraform plan -target=RESOURCE	Plans changes to a targeted resource and its dependencies.
+terraform apply -target=RESOURCE	Applies targeted changes.
+
+Example:
+terraform plan -replace=aws_instance.web
+
+terraform apply -replace=aws_instance.web
+
+terraform plan -target=azurerm_network_security_group.example
+
+
+Use targeting only for exceptional recovery or troubleshooting. It can leave configuration changes unapplied elsewhere.
+19. Terraform taint and untaint
+Older Terraform workflows used:
+terraform taint aws_instance.web
+
+terraform untaint aws_instance.web
+
+
+These commands are deprecated.
+
+Use the modern replacement approach:
+terraform plan -replace=aws_instance.web
+
+terraform apply -replace=aws_instance.web
+
+
+20. Terraform configuration file commands
+Terraform has no separate CLI commands for creating .tf files. You generally use a code editor and the following commands to work with them.
+File	Purpose
+main.tf	Main infrastructure configuration.
+provider.tf	Provider configuration.
+variables.tf	Variable declarations.
+terraform.tfvars	Variable values.
+outputs.tf	Output declarations.
+locals.tf	Local values.
+versions.tf	Terraform and provider version constraints.
+backend.tf	Backend configuration.
+.terraform.lock.hcl	Provider dependency selections and checksums.
+
+
+21. Most important Terraform commands – Quick revision
+Daily-use command cheat sheet
+terraform init
+
+Initialize Terraform.
+
+
+terraform init -upgrade
+
+Upgrade providers and modules.
+
+
+terraform fmt -recursive
+
+Format all configuration files.
+
+
+terraform validate
+
+Validate configuration.
+
+
+terraform plan
+
+Preview changes.
+
+
+terraform plan -out=tfplan
+
+Save execution plan.
+
+
+terraform apply
+
+Deploy infrastructure.
+
+
+terraform apply tfplan
+
+Apply saved plan.
+
+
+terraform destroy
+
+Destroy infrastructure.
+
+
+terraform output
+
+Display outputs.
+
+
+terraform state list
+
+List managed resources.
+
+
+terraform state show RESOURCE
+
+Inspect a resource.
+
+
+terraform workspace list
+
+List workspaces.
+
+
+terraform workspace show
+
+Show active workspace.
+
+
+terraform providers
+
+Show providers.
+
+
+terraform console
+
+Test expressions.
+
+
+terraform show
+
+Inspect state or plan.
+
+
+terraform force-unlock ID
+
+Release a stale state lock.
+
+
+
+22. Hands-on Terraform practice
+Try these exercises in your training lab.
+Lab progress
+0/10 completed
+
+
+
+[ ] Exercise 1 – Initialize
+
+Initialize a new Terraform project.
+ Copy
+terraform init
+
+
+[ ] Exercise 2 – Format
+
+Format all Terraform files.
+ Copy
+terraform fmt -recursive
+
+
+[ ] Exercise 3 – Validate
+
+Validate the configuration.
+ Copy
+terraform validate
+
+
+[ ] Exercise 4 – Plan
+
+Generate a development infrastructure plan.
+ Copy
+terraform plan -var-file=dev.tfvars
+
+
+[ ] Exercise 5 – Save plan
+
+Save an execution plan.
+ Copy
+terraform plan -out=tfplan
+
+
+[ ] Exercise 6 – Apply
+
+Apply the saved plan.
+ Copy
+terraform apply tfplan
+
+
+[ ] Exercise 7 – Inspect state
+
+List resources managed by Terraform.
+ Copy
+terraform state list
+
+
+[ ] Exercise 8 – Create workspace
+
+Create a test workspace.
+ Copy
+terraform workspace new test
+
+
+[ ] Exercise 9 – Switch workspace
+
+Switch to the production workspace.
+ Copy
+terraform workspace select prod
+
+
+[ ] Exercise 10 – Destroy
+
+Preview infrastructure destruction.
+ Copy
+terraform plan -destroy
+
+
+Note: Exercise 9 assumes that a prod workspace already exists. Exercise 10 only previews destruction; it does not destroy anything.
+23. Recommended learning sequence for Terraform certification and corporate training
+1. Terraform installation and CLI fundamentals.
+2. Providers, resources and data sources.
+3. Variables, locals and outputs.
+4. Conditional expressions, functions and loops.
+5. count and for_each.
+6. Terraform modules and module registry.
+7. State management and remote backends.
+8. Workspaces and environment management.
+9. Importing existing infrastructure.
+10. Terraform lifecycle and dependency management.
+11. Terraform provisioners.
+12. Terraform security and best practices.
+13. CI/CD automation using Jenkins, GitHub Actions and Azure DevOps.
+14. Production deployment with approval workflows.
