@@ -1,0 +1,4 @@
+#on your desktop you create a folder called as tf-project 
+  #open visual studio code click on file on the drop down you will see auto save option click on it. 
+  ##then click on file again open folder select desktop select the project tf-project
+  ##once you select the project folder you will see a plus icon click on that create a new file provider.tf
