@@ -2,3 +2,21 @@
   #open visual studio code click on file on the drop down you will see auto save option click on it. 
   ##then click on file again open folder select desktop select the project tf-project
   ##once you select the project folder you will see a plus icon click on that create a new file provider.tf
+#inside the provider.tf file copy from line 6 till 18
+terraform {
+  required_providers {
+    azurerm = {
+      source  = "hashicorp/azurerm"
+      version = "=5.0.0"
+    }
+  }
+}
+
+# Configure the Microsoft Azure Provider
+provider "azurerm" {
+  features {}
+}
+
+
+#then at the top you will see terminal click on the terminal 
+##then run a command in the terminal terraform init
