@@ -1,0 +1,14 @@
+##inside your rdp windows machine open powershell in admin mode
+  #lets install choco package manager copy paste the belwo line in powershell
+  Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1'))
+  ##once choco is installed close the powershell start again in admin mode then run this command one by one
+  choco install terraform -y
+  choco install git -y
+  choco install azure-cli -y
+  choco install vscode -y
+  ####once all the package is installed close powershell start in non admin mode
+  
+  terraform --version
+  git version
+  az --version
+  ##visual studio code will be there in your desktop
