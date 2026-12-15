@@ -1,0 +1,11 @@
+#create a new file vnet.tf copy from line 2 till 8 #change my name to your name
+  resource "azurerm_virtual_network" "sky_vnet" {
+  name                = "gopal-network"
+  location            = azurerm_resource_group.my-rg.location #eastus
+  resource_group_name = azurerm_resource_group.my-rg.name #gopal-rg
+  address_space       = ["10.0.0.0/16"]
+  
+}
+
+#then do terraform validate terraform plan terraform apply
+  ##go to azure portal go inside your resource group you will see the virtual network is created
