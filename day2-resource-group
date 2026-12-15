@@ -1,0 +1,16 @@
+#inside rdp open visual studio code
+  #create a new file resource.tf copy from line 3 to 7 also change my name to your name 
+  resource "azurerm_resource_group" "my-rg" { #predefined by terraform #it is the refrence to the resource grou
+  name     = "gopal-rg" #name of the resource group
+  location = "eastus" #location of the resource group
+}
+
+#open a terminal 
+  ##copy paste those 4 environment varaibles 
+  #then run this command
+  terraform validate
+  terraform plan
+  terraform apply
+  ########################
+  #finally go to azure portal search for resource group 
+  ##in the filter provide your name you will see the resource group
