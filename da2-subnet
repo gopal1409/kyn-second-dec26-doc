@@ -1,0 +1,13 @@
+#lets create our subnet create a new file web-subnet.tf inside the file copy from line 2 till 7
+  resource "azurerm_subnet" "web-subnet" {
+  name                 = "web-subnet"
+  resource_group_name  = azurerm_resource_group.example.name
+  virtual_network_name = azurerm_virtual_network.example.name
+  address_prefixes     = ["10.0.1.0/24"]
+}
+
+#exercises
+  1. in subnet line 4 resource group name we have provided example need to change the same to refrence from resource group bloc
+  2. in subnet line 5 virtual network name we have provided the refrence as example exaclty map it with vnet refrence
+  3. then do terraform apply
+  4. once apply complete inside your vnet you can see the subnet
