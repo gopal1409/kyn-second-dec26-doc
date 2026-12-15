@@ -1,0 +1,16 @@
+#inside azure portal open cloud shell
+##change the name of the service principal and subscript id 
+az ad sp create-for-rbac -n "gopalSP" --role contributor --scope /subscriptions/73cbb2ca-6092-4ae4-9e58-362b625a3b20
+##once you got the service principal you need to arrange the same as environment varaible to be pass in powershell
+$env:ARM_CLIENT_ID = ""
+$env:ARM_CLIENT_SECRET = ""
+$env:ARM_TENANT_ID = ""
+$env:ARM_SUBSCRIPTION_ID = ""
+
+
+###
+
+clientid==appid 
+clientsecret=password
+tenantid 
+subscriptionid
