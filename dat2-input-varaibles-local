@@ -1,0 +1,83 @@
+#first run terraform destroy
+  #create a new file generic-varaibles.tf copy from line 3 till 51 also in resource group varaibles you will find my name change it to your name
+  variable "resource_group_name" { #after variables the name is user define
+  description = "The name of the resource group"
+  type        = string
+  default     = "gopal-rg" #default value of the resource group
+}
+
+variable "location" { #after variables the name is user define
+  description = "The location of the resource group"
+  type        = string
+  default     = "eastus" #default value of the location
+  validation {
+    condition = contains(["eastus","westus"],var.location)
+    error_message = "location must be east us or west us"
+  }
+}
+
+variable "vnet_name" {
+  description = "the name of the virtual-network"
+  type = string 
+  default = "kyn-vnet"
+}
+
+variable "vnet_address_space" {
+  description = "vnet address space"
+  type = list(string)
+  default = [ "172.31.0.0/16" ]
+}
+
+variable "web_subnet_name" {
+  description = "name of the subnet"
+  type = string
+  default = "web-subnet"
+}
+
+variable "web_subnet_address" {
+  description = "web subnet address"
+  type = list(string)
+  default = [ "172.31.1.0/24" ]
+}
+
+variable "environment" {
+  type = string
+  default = "dev"
+}
+
+variable "business_unit" {
+  type = string
+  default = "sap" #hrms
+}
+
+#go into resource.tf file select everything and delete it copy from line 54 till 57
+  resource "azurerm_resource_group" "my-rg" { #predefined by terraform #it is the refrence to the resource grou
+  name     = "${local.prefix}-${var.resource_group_name}"
+  location = var.location
+}
+
+#inside vnet.tf file select and delete everything copy from line 60 till 65
+  resource "azurerm_virtual_network" "sky_vnet" {
+  name                = "${local.prefix}-${var.vnet_name}"
+  location            = azurerm_resource_group.my-rg.location #eastus
+  resource_group_name = azurerm_resource_group.my-rg.name #gopal-rg
+  address_space       = var.vnet_address_space
+}
+
+#inside subnet.tf file delete everything copy from line 68 till 73
+  resource "azurerm_subnet" "web-subnet" {
+  name                 = "${local.prefix}-${var.web_subnet_name}"
+  resource_group_name  = azurerm_resource_group.my-rg.name
+  virtual_network_name = azurerm_virtual_network.sky_vnet.name
+  address_prefixes     = var.web_subnet_address
+}
+
+#create a new file local.tf copy from line 76 till 79
+  locals {
+  prefix  = "${var.business_unit}-${var.environment}"
+  #sap-dev
+}
+
+###then do terraform plan check that rg vnet subnet they have the same prefix
+  #then do terraform apply go to azure portal check your resource group same prefix vnet same prefix subnet same prefix
+  
