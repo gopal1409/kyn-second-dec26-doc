@@ -1,0 +1,17 @@
+#first run terraform destroy
+  #go inside the local block after the prefix line before the curl braces end copy from line 3 till 9 and paste it. 
+  project_tags = { #project tag is name
+    Environment  = var.environment
+    BusinessUnit = var.business_unit
+    Managedby    = "terraform"
+    Owner        = "Gopal"
+    CostCenter = "IT-001"
+  }
+
+#go inside the resource.tf file before the curl braces end put this line 
+  tags                = local.project_tags
+  #go inside web-subnet.tf file before the curl braces end put this line
+  tags                = local.project_tags
+
+  ##then do terraform apply 
+  #verify that you have tags in resource group and vnet
