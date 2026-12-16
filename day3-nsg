@@ -11,3 +11,52 @@ resource "azurerm_subnet_network_security_group_association" "web_nsg_associatio
   subnet_id                 = azurerm_subnet.web-subnet.id
   network_security_group_id = azurerm_network_security_group.web_nsg.id
 }
+
+#create a new file nsg-rule-object-varaiblest.tf copy from line 16 till 44
+variable "nsg_rule" { #student table
+  type = map(object({
+    priority = number #they are like student details 
+    port = string
+    protocol = string
+    access = string 
+  }))
+
+  default = { #insert 
+    "http" = { #student 1
+      priority = 100
+      port = "80"
+      protocol = "Tcp"
+      access = "Allow"
+    }
+     "https" = { #student 2
+      priority = 110
+      port = "443"
+      protocol = "Tcp"
+      access = "Allow"
+    }
+     "ssh" = { #student 1
+      priority = 120
+      port = "22"
+      protocol = "Tcp"
+      access = "Allow"
+    }
+  }
+}
+
+#then go inside nsg.tf file at the end of the line paste this whole block after that do plan and apply
+#lets create the nsg rule
+resource "azurerm_network_security_rule" "web_nsg_rule" {
+ for_each = var.nsg_rule
+ #select * from nsg_rule 
+  name                        = each.key #http
+  priority                    = each.value.priority
+  direction                   = "Inbound"
+  access                      = each.value.access #get the access value
+  protocol                    = each.value.protocol #get the protocol value
+  source_port_range           = "*"
+  destination_port_range      = each.value.port #get the port value
+  source_address_prefix       = "*"
+  destination_address_prefix  = "*"
+  resource_group_name         = azurerm_resource_group.my-rg.name
+  network_security_group_name = azurerm_network_security_group.web_nsg.name
+}
