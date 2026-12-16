@@ -1,0 +1,4 @@
+#in your terminal give a command 
+  terraform graph 
+  #copy the whole output and paste it inside this website
+  https://dreampuf.github.io/GraphvizOnline/
