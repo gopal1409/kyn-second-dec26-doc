@@ -1,0 +1,13 @@
+#create a new file nsg.tf copy the line 3 till 13 then do terraform apply. go to your resource group you will see nsg go inside nsg you will find attach with your subbnet
+  #this is going to create an nsg
+resource "azurerm_network_security_group" "web_nsg" {
+  name                = "${local.prefix}-nsg"
+  location            = azurerm_resource_group.my-rg.location 
+  resource_group_name = azurerm_resource_group.my-rg.name     
+}
+
+#once we created the nsg we will add it to the subnet
+resource "azurerm_subnet_network_security_group_association" "web_nsg_association" {
+  subnet_id                 = azurerm_subnet.web-subnet.id
+  network_security_group_id = azurerm_network_security_group.web_nsg.id
+}
