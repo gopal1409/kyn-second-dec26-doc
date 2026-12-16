@@ -1,0 +1,32 @@
+#create a new file publicip.tf copy from line 2 till 11
+  resource "azurerm_public_ip" "web_publiip" {
+  name                = "${local.prefix}-publiip"
+  location            = azurerm_resource_group.my-rg.location 
+  resource_group_name = azurerm_resource_group.my-rg.name     
+  allocation_method   = "Static"
+  sku = "Standard" #basic 
+  #basic they will create the public ip inside the region single az
+  #standard they will create the public ip spread across the az in a single region
+  tags = local.project_tags
+}
+
+#create a new file nic.tf copy from line 14 till 25
+  resource "azurerm_network_interface" "web_nic" {
+  name                = "${local.prefix}-nic"
+  location            = azurerm_resource_group.my-rg.location 
+  resource_group_name = azurerm_resource_group.my-rg.name 
+
+  ip_configuration {
+    name                          = "internal"
+    subnet_id                     = azurerm_subnet.example.id
+    private_ip_address_allocation = "Dynamic"
+    public_ip_address_id = azurerm_public_ip.example.id
+  }
+}
+
+#exercise
+  1. private ip address subnet_id refrence written as example change it to your subnet refrence
+  2. publicip address refrence written as example change it to your publicip refrence
+  3. then do terraform apply
+  4. inside your resource group you will have a publicip ip and a nic card 
+  5. click on the nic card it will have a public ip
