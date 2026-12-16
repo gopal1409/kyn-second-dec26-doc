@@ -10,7 +10,7 @@
 
 #go inside the resource.tf file before the curl braces end put this line 
   tags                = local.project_tags
-  #go inside web-subnet.tf file before the curl braces end put this line
+  #go inside vnet.tf file before the curl braces end put this line
   tags                = local.project_tags
 
   ##then do terraform apply 
