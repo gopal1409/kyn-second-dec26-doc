@@ -1,0 +1,33 @@
+#create a lb.tf file copy from line 3 till 28
+  #create a public ip
+resource "azurerm_public_ip" "web_lb_ip" {
+  name                = "${local.prefix}-lbpubliip"
+  location            = azurerm_resource_group.my-rg.location 
+  resource_group_name = azurerm_resource_group.my-rg.name     
+  allocation_method   = "Static"
+  sku = "Standard" #basic 
+  #basic they will create the public ip inside the region single az
+  #standard they will create the public ip spread across the az in a single region
+  tags = local.project_tags
+}
+#create a lb
+resource "azurerm_lb" "web_lb" {
+  name                = "${local.prefix}-lb"
+  location            = azurerm_resource_group.my-rg.location
+  resource_group_name = azurerm_resource_group.my-rg.name
+
+  frontend_ip_configuration {
+    name                 = "PublicIPAddress"
+    public_ip_address_id = azurerm_public_ip.web_lb_ip.id
+  }
+}
+#create a backend pool
+resource "azurerm_lb_backend_address_pool" "web_lb_backend_pool" {
+  loadbalancer_id = azurerm_lb.example.id
+  name            = "${local.prefix}-lbbackendpool"
+}
+
+#exercise
+  1. the backend pool need to be attached with your lb in the backenpool block i have put example in lb line 26 change the refrence to lb
+  2. then do terraform apply
+  3. go to azure portal inside your reg you will see load balancer go inside load balancer you can see backend pool
