@@ -31,3 +31,34 @@ resource "azurerm_lb_backend_address_pool" "web_lb_backend_pool" {
   1. the backend pool need to be attached with your lb in the backenpool block i have put example in lb line 26 change the refrence to lb
   2. then do terraform apply
   3. go to azure portal inside your reg you will see load balancer go inside load balancer you can see backend pool
+
+#inside lb.tf file paste this line at the end from 37 till 64 then do terraform apply
+#lb_rule
+resource "azurerm_lb_probe" "web_lb_probe" {
+  loadbalancer_id = azurerm_lb.web_lb.id 
+  name = "frontendprobe"
+  protocol = "Tcp"
+  port = 80
+  interval_in_seconds = 30
+  number_of_probes = 2 #1 min if lb is not geeting response from your vm
+}
+
+#create the load balancer rule
+resource "azurerm_lb_rule" "web_lb_rule" {
+  name = "lbrule"
+  loadbalancer_id = azurerm_lb.web_lb.id 
+  protocol = "Tcp"
+  frontend_port = 80 #load balancer port
+  backend_port = 80 
+  frontend_ip_configuration_name = azurerm_lb.web_lb.frontend_ip_configuration[0].name
+  backend_address_pool_ids = [azurerm_lb_backend_address_pool.web_lb_backend_pool.id]
+  probe_id = azurerm_lb_probe.web_lb_probe.id 
+}
+
+#attach the nic card behind my lb
+resource "azurerm_network_interface_backend_address_pool_association" "web_nic_lb" {
+  for_each =var.vms
+  network_interface_id = azurerm_network_interface.web_nic[each.key].id #from the instance veriable get the first nic
+  ip_configuration_name = azurerm_network_interface.web_nic[each.key].ip_configuration[0].name
+  backend_address_pool_id = azurerm_lb_backend_address_pool.web_lb_backend_pool.id
+}
