@@ -1,0 +1,73 @@
+#create an instance-object-variables.tf file copy from line 2 till 21
+  variable "vms" {
+  description = "linux vm configuration"
+  type = map(object({
+    vm_name        = string
+    vm_size        = string
+    admin_username = string
+  }))
+  default = {
+    "web1" = {
+      vm_name        = "web-vm-01"
+      vm_size        = "Standard_D2als_v6"
+      admin_username = "azureuser"
+    }
+    "web2" = {
+      vm_name        = "web-vm-02"
+      vm_size        = "Standard_D2als_v7"
+      admin_username = "azureuser"
+    }
+  }
+}
+#go to publicip.tf file disable the whole block in the starting of the block put /*   anbd end of the block */
+  #then go to nic.tf delete everything add this lines from 24 till 36
+  resource "azurerm_network_interface" "web_nic" {
+  for_each            = var.vms
+  name                = "${local.prefix}-${each.value.vm_name}-nic"
+  location            = azurerm_resource_group.my-rg.location
+  resource_group_name = azurerm_resource_group.my-rg.name
+
+  ip_configuration {
+    name                          = "internal"
+    subnet_id                     = azurerm_subnet.web-subnet.id
+    private_ip_address_allocation = "Dynamic"
+    #// public_ip_address_id = azurerm_public_ip.web_publiip.id
+  }
+}
+
+#inside vm.tf file delete everything add this line from 39 to 69
+  resource "azurerm_linux_virtual_machine" "web_vm" {
+  for_each            = var.vms
+  name                = "${local.prefix}-${each.value.vm_name}"
+  location            = azurerm_resource_group.my-rg.location
+  resource_group_name = azurerm_resource_group.my-rg.name
+  size                = each.value.vm_size
+  admin_username      = each.value.admin_username
+  #select * from vm tables where value of vmsize
+  network_interface_ids = [
+    azurerm_network_interface.web_nic[each.key].id,
+  ]
+
+  admin_ssh_key {
+    username   = "azureuser"
+    public_key = file("${path.module}/ssh-keys/terraform-azure.pem.pub")
+    #this is an meta argument in terraform used to look for your file in current directory
+  }
+
+  os_disk {
+    caching              = "ReadWrite"
+    storage_account_type = "Standard_LRS"
+  }
+
+  source_image_reference {
+    publisher = "Canonical"
+    offer     = "ubuntu-24_04-lts"
+    sku       = "ubuntu-pro"
+    version   = "latest"
+  }
+  custom_data = filebase64("${path.module}/app.sh")
+} 
+
+#exercise
+  1. do terraform apply
+  2. go to azure portal go inside your resource group you will see two vms are create check there size they should be different
