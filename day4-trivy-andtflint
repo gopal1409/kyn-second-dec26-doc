@@ -1,0 +1,6 @@
+#open powershell in admin mode
+  choco install trivy 
+  trivy config .
+  ############################
+  choco install tflint
+  
