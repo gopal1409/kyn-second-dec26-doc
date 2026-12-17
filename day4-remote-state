@@ -1,0 +1,21 @@
+#lets create a remote state
+  terraform destroy
+  ##once destroy complete you have to delete some files and folder
+  #first delete .terraform folder
+  #then delete terraform.tfstate terraform.tfstate.backup
+
+  #then create a file backend.tf copy from line 8 till 15 and change all the values 
+  terraform {
+  backend "azurerm" {
+    resource_group_name = "value" #change it to your resource group name of storage account
+    storage_account_name = "value" #change it to your storage account name
+    container_name = "tfstate"
+    key = "projectx.tfstate"
+  }
+}
+
+#afgter this we need to do 
+  terraform init
+  terraform validate
+  terraform plan
+  terraform apply
