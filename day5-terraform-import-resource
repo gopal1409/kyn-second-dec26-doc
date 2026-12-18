@@ -1,0 +1,1 @@
+PS C:\Users\gopal\OneDrive\Desktop\tf-project> terraform plan --generate-config-out=c:\generate.tf
