@@ -1,0 +1,93 @@
+#on your desktop create a new folder called as tf-module
+  #click on file select folder in visual studio code select the folder in your desktop tf-module
+  ##then start creating files
+  
+  #create provider.tf copy and paste 6 till 18
+  terraform {
+  required_providers {
+    azurerm = { #azure
+      source  = "hashicorp/azurerm"
+      version = "=5.0.0"
+    }
+  }
+}
+
+# Configure the Microsoft Azure Provider
+provider "azurerm" {
+  features {}
+}
+
+#create a file variables.tf copy from line 21 till 65
+  variable "resource_group_name" { type = string }
+variable "location" {
+  type    = string
+  default = "eastus"
+  validation {
+    condition     = contains(["eastus", "westus"], var.location)
+    error_message = "location must be eastus or westus."
+  }
+}
+variable "business_unit" {
+  type    = string
+  default = "it"
+}
+variable "environment" {
+  type = string
+  validation {
+    condition     = contains(["dev", "test", "prod"], var.environment)
+    error_message = "environment must be dev, test, or prod."
+  }
+}
+variable "vnet_name" { type = string }
+variable "vnet_address_space" { type = list(string) }
+variable "web_subnet_name" { type = string }
+variable "web_subnet_address" { type = list(string) }
+
+variable "vms" {
+  type = map(object({
+    vm_name = string
+    vm_size = string
+    admin_username = string
+  }))
+}
+variable "nsg_rules" {
+  type = map(object({
+    priority = number
+    port = string
+    protocol = string
+    access = string
+  }))
+  default = {
+    http  = { priority = 100, port = "80",  protocol = "Tcp", access = "Allow" }
+    https = { priority = 110, port = "443", protocol = "Tcp", access = "Allow" }
+    ssh   = { priority = 120, port = "22",  protocol = "Tcp", access = "Allow" }
+  }
+}
+
+#crete a new file locals.tf copy from line 68 till 78
+  locals {
+  prefix = "${var.business_unit}-${var.environment}"
+  #sap-dev
+  project_tags = { #project tag is name
+    Environment  = var.environment
+    BusinessUnit = var.business_unit
+    Managedby    = "terraform"
+    Owner        = "Gopal"
+    CostCenter   = "IT-001"
+  }
+}
+
+#create a file main.tf
+  module "resource_group" {
+  source = "github.com/gopal1409/kyn-tf-module-second-dec26/modules/resource-group/"
+  name = var.resource_group_name
+  location = var.location
+  tags = local.project_tags
+}
+#create a file output.tf
+  output "resource_group_name" {
+  value = module.resource_group.name
+}
+
+
+  
