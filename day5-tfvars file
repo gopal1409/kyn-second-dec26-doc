@@ -1,0 +1,63 @@
+#go inside your current resource group 
+  1. how many instance you have
+  2. vnet cidr block it is starting with 172.31 series
+  
+  ###next do terraform destroy
+  
+  ##create a new file dev.tfvars copy from line 8 till 22 change my name to your name in varaibles files
+  resource_group_name="rg-kyn-gopal"
+location="eastus"
+vnet_name ="rg-kyn-vnet"
+vnet_address_space = ["10.0.0.0/16"]
+web_subnet_name = "websubnet"
+web_subnet_address = ["10.1.0.0/24"]
+environment = "dev"
+business_unit = "it"
+vms = {
+    "web1" = {
+      vm_name        = "web-vm-01"
+      vm_size        = "Standard_D2als_v6"
+      admin_username = "azureuser"
+    }
+}
+
+#now do terraform apply with the below command
+  terraform apply --var-file=dev.tfvars
+  ###once created go inside the resource group 
+  1. the resource group now start with it-dev
+  2. check you will have single instance
+  3. check the vnet cidr range start from 10.0 series
+
+  ##lets create another file prod.tfvars copy from line 33 till 57 change my name to your name
+  
+  resource_group_name="rg-kyn-gopal"
+location="eastus"
+vnet_name ="rg-kyn-vnet"
+vnet_address_space = ["171.0.0.0/16"]
+web_subnet_name = "websubnet"
+web_subnet_address = ["171.1.0.0/24"]
+environment = "prod"
+business_unit = "it"
+vms = {
+    "web1" = {
+      vm_name        = "web-vm-01"
+      vm_size        = "Standard_D2als_v6"
+      admin_username = "azureuser"
+    }
+    "web2" = {
+      vm_name        = "web-vm-02"
+      vm_size        = "Standard_D2als_v6"
+      admin_username = "azureuser"
+    }
+
+    "web3" = {
+      vm_name        = "web-vm-03"
+      vm_size        = "Standard_D2als_v6"
+      admin_username = "azureuser"
+    }
+}
+
+##exercise
+  1. terraform apply --var-file=prod.tfvars
+  2. if you try to apply this will show that the previous dev environment it is going to terminate
+  3. we want both the environment should exist
