@@ -1,0 +1,30 @@
+#first we need to destroy the current environment
+  
+#lets create the workspace
+#this will show all the command related to workspace
+  terraform workspace       
+  #list will show all the workspace
+terraform workspace list       
+  #create a new workspace with dev env
+  terraform workspace new dev  
+  #again list will show you are in which workspace 
+terraform workspace list     
+  #lets apply the dev
+terraform apply --var-file=dev.tfvars      
+  #create a new workspace prod
+terraform workspace new prod                                                                                 
+ terraform workspace list                                                                                     
+#lets apply the prod env                                                             
+  terraform apply --var-file=prod.tfvars  
+  #go to the azure portal in resource group filter with your name
+  1. you will see two resource group it-dev and it-prod
+  2. go inside it-dev rg you will see single instance
+  3. go inside it-prod you will see three instance
+  4. go to your storage account check the dev and prod state file
+  5. lets destroy both the environment
+  #this will destroy the prod env
+  terraform destroy --var-file=prod.tfvars
+  ##lets destroy the dev env
+  terraform workspace select dev
+  
+   terraform destroy --var-file=dev.tfvars
