@@ -90,4 +90,24 @@ variable "nsg_rules" {
 }
 
 
-  
+#create a new file dev.auto.tfvars copy from line 94 till 108 change my name to your name
+resource_group_name="rg-kyn-gopal"
+location="eastus"
+vnet_name ="rg-kyn-vnet"
+vnet_address_space = ["10.0.0.0/16"]
+web_subnet_name = "websubnet"
+web_subnet_address = ["10.0.1.0/24"]
+environment = "dev"
+business_unit = "it"
+vms = {
+    "web1" = {
+      vm_name        = "web-vm-01"
+      vm_size        = "Standard_D2als_v6"
+      admin_username = "azureuser"
+    }
+}
+
+#open terminal copy paste the authenticaiton environm,ent varaibles
+terraform init
+terraform plan
+terraform apply
