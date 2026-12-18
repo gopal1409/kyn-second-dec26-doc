@@ -1,0 +1,33 @@
+#on your remote desktop create a folder like this 
+    terraform-project-modules/
+│
+├── modules/
+│   ├── resource-group/
+│   │   ├── main.tf
+│   │   ├── variables.tf
+│   │   └── outputs.tf
+│   │
+│   ├── networking/
+│   │   ├── main.tf
+│   │   ├── variables.tf
+│   │   └── outputs.tf
+│   │
+│   ├── nsg/
+│   │   ├── main.tf
+│   │   ├── variables.tf
+│   │   └── outputs.tf
+│   │
+│   ├── compute/
+│   │   ├── main.tf
+│   │   ├── variables.tf
+│   │   └── outputs.tf
+│   │
+│   └── load-balancer/
+│       ├── main.tf
+│       ├── variables.tf
+│       └── outputs.tf
+
+  #once you create the directory structure 
+  git init
+  git add .
+  git commit -m "terraform modules"
