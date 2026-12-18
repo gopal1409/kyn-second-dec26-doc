@@ -28,7 +28,7 @@ vms = {
   2. check you will have single instance
   3. check the vnet cidr range start from 10.0 series
 
-  ##lets create another file prod.tfvars copy from line 33 till 57 change my name to your name
+  ##lets create another file prod.tfvars copy from line 33 till 58 change my name to your name
   
   resource_group_name="rg-kyn-gopal"
 location="eastus"
