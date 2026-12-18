@@ -1,0 +1,235 @@
+Terraform Basic and Advanced Commands – Complete Reference
+Below is a practical Terraform command reference covering initialization, validation, planning, deployment, state management, importing existing resources, modules, workspaces, debugging, and advanced operations.
+
+The examples use Azure Terraform, but most commands are applicable to AWS and Google Cloud as well.
+1. Basic Terraform commands
+Command	Explanation
+terraform version	Displays Terraform version
+terraform -help	Displays help
+terraform init	Initializes working directory
+terraform validate	Validates Terraform configuration
+terraform fmt	Formats Terraform files
+terraform fmt -recursive	Formats files in subdirectories
+terraform providers	Displays required providers
+terraform console	Opens interactive Terraform console
+terraform graph	Generates dependency graph in DOT format
+2. Terraform plan and apply commands
+Command	Explanation
+terraform plan	Previews infrastructure changes
+terraform apply	Creates or updates infrastructure
+terraform apply -auto-approve	Applies without confirmation
+terraform plan -out=tfplan	Saves execution plan
+terraform apply tfplan	Applies saved execution plan
+terraform plan -destroy	Previews infrastructure destruction
+terraform destroy	Destroys managed infrastructure
+terraform destroy -auto-approve	Destroys without confirmation
+terraform apply -refresh-only	Previews state refresh changes
+terraform apply -replace=RESOURCE_ADDRESS	Replaces a particular resource
+3. Terraform variables commands
+Command	Explanation
+"terraform plan -var=""environment=dev"""	Passes a variable through CLI
+"terraform apply -var=""environment=prod"""	Applies with a variable
+"terraform plan -var-file=""dev.tfvars"""	Uses a variable file
+"terraform apply -var-file=""prod.tfvars"""	Applies using a variable file
+"terraform plan -var-file=""dev.tfvars"" -out=tfplan"	Saves a plan using variable values
+Example:
+terraform plan -var-file="environments/dev.tfvars"
+
+
+4. Terraform state management commands
+State commands are important when managing existing infrastructure.
+Command	Explanation
+terraform state list	Lists resources in state
+terraform state show RESOURCE_ADDRESS	Displays resource details
+terraform state pull	Downloads current state
+terraform state push	Uploads a state file
+terraform state mv OLD NEW	Moves a resource address
+terraform state rm RESOURCE_ADDRESS	Removes resource from state without deleting it
+terraform state replace-provider	Replaces provider source in state
+terraform refresh	Legacy state refresh command; prefer refresh-only plan/apply
+Example:
+terraform state list
+terraform state show azurerm_resource_group.my_rg
+
+
+5. Import existing resources
+Use these commands to bring manually created infrastructure under Terraform management.
+Command	Explanation
+terraform import RESOURCE_ADDRESS RESOURCE_ID	Imports an existing resource into state
+terraform plan -generate-config-out=generated.tf	Generates initial resource configuration for supported declarative import workflows
+terraform state list	Verifies imported resources
+terraform state show RESOURCE_ADDRESS	Inspects imported resource details
+Example – Azure Resource Group:
+terraform import azurerm_resource_group.my_rg "/subscriptions/SUBSCRIPTION_ID/resourceGroups/rg-kyn-gopal"
+
+
+Declarative import (Terraform 1.5+):
+import {
+  to = azurerm_resource_group.my_rg
+  id = "/subscriptions/SUBSCRIPTION_ID/resourceGroups/rg-kyn-gopal"
+}
+
+
+Then execute:
+terraform plan
+terraform apply
+
+
+6. Terraform workspace commands
+Workspaces allow you to maintain multiple state instances for the same configuration.
+Command	Explanation
+terraform workspace list	Lists available workspaces
+terraform workspace show	Displays current workspace
+terraform workspace new dev	Creates a workspace
+terraform workspace select dev	Switches workspace
+terraform workspace delete dev	Deletes a workspace
+terraform workspace select -or-create dev	Selects or creates a workspace
+Example:
+terraform workspace new dev
+terraform workspace new prod
+
+terraform workspace list
+terraform workspace select dev
+
+terraform plan
+
+
+7. Terraform output commands
+Command	Explanation
+terraform output	Displays all outputs
+terraform output public_ip	Displays a specific output
+terraform output -json	Displays outputs in JSON format
+terraform output -raw public_ip	Displays raw output value
+Example:
+terraform output
+terraform output lb_publicip
+
+
+8. Terraform module commands
+Command	Explanation
+terraform get	Downloads and updates modules
+terraform init	Initializes modules and providers
+terraform providers	Displays provider dependencies
+terraform init -upgrade	Upgrades providers and modules within configured constraints
+terraform init -reconfigure	Reconfigures the backend
+terraform init -migrate-state	Migrates existing state to a newly configured backend
+Example module structure:
+terraform-project/
+│
+├── main.tf
+├── variables.tf
+├── outputs.tf
+│
+└── modules/
+    ├── networking/
+    ├── compute/
+    ├── nsg/
+    └── loadbalancer/
+
+
+After creating modules:
+terraform init
+terraform validate
+terraform plan
+
+
+9. Advanced Terraform commands
+Command	Explanation
+terraform force-unlock LOCK_ID	Manually removes a state lock
+terraform show	Displays current state or saved plan
+terraform show -json	Displays state or plan in JSON
+terraform providers lock	Updates provider dependency lock selections
+terraform providers mirror PATH	Copies provider packages to a local mirror
+terraform metadata functions	Lists available provider functions
+terraform test	Executes Terraform tests
+terraform version -json	Displays version information in JSON
+terraform plan -refresh-only	Plans state refresh without proposing infrastructure changes
+terraform apply -refresh-only	Updates state from remote infrastructure
+Example:
+terraform show
+terraform show -json
+terraform providers
+terraform providers lock
+terraform test
+
+
+10. Resource replacement and state operations
+These commands are useful when troubleshooting infrastructure.
+Command	Explanation
+terraform apply -replace=azurerm_linux_virtual_machine.vm	Replaces a VM
+terraform state mv OLD NEW	Renames or moves a resource address in state
+terraform state rm RESOURCE_ADDRESS	Removes a resource from state
+terraform force-unlock LOCK_ID	Unlocks state when a stale lock is confirmed
+terraform plan -target=RESOURCE_ADDRESS	Targets a resource and its dependencies
+terraform apply -target=RESOURCE_ADDRESS	Applies a targeted change
+Example:
+terraform plan -replace=azurerm_linux_virtual_machine.vm
+terraform apply -replace=azurerm_linux_virtual_machine.vm
+
+
+Caution: Use -target only for exceptional recovery or troubleshooting, not as your normal deployment method. Use -replace instead of the legacy terraform taint command.
+11. Terraform debugging commands
+Command	Explanation
+terraform console	Tests expressions interactively
+terraform graph	Generates resource dependency graph
+terraform validate	Checks configuration syntax and consistency
+terraform fmt -check	Checks formatting without modifying files
+terraform plan -detailed-exitcode	Returns different exit codes depending on plan changes
+terraform version	Checks Terraform version
+Enable debugging in PowerShell:
+$env:TF_LOG="DEBUG"
+terraform plan
+
+
+Disable debugging:
+Remove-Item Env:TF_LOG
+
+
+12. Terraform backend commands
+Useful when working with remote state such as Azure Storage, AWS S3, or Terraform Cloud.
+Command	Explanation
+"terraform init -backend-config=""backend.hcl"""	Initializes backend with configuration
+terraform init -reconfigure	Reinitializes backend without migrating state
+terraform init -migrate-state	Migrates existing state
+terraform state pull	Retrieves remote state
+terraform state push	Pushes state to configured backend
+Example for Azure:
+terraform init -backend-config="backend.dev.hcl"
+
+
+13. Most frequently used Terraform workflow
+Terraform execution lifecycle
+1. Initialize
+   terraform init
+2. Format
+   terraform fmt -recursive
+3. Validate
+   terraform validate
+4. Plan
+   terraform plan
+5. Apply
+   terraform apply
+6. Verify
+   terraform state list
+   terraform output
+7. Destroy when required
+   terraform destroy
+
+14. Important Terraform commands to practise
+For hands-on training, I recommend giving participants these exercises:
+No.	Exercise	Commands
+1	Initialize Terraform	init
+2	Format Terraform files	fmt
+3	Validate configuration	validate
+4	Preview infrastructure	plan
+5	Create Azure resources	apply
+6	Pass variables	plan -var-file
+7	Create multiple VMs	for_each + apply
+8	Inspect state	state list, state show
+9	Import existing VNet	import
+10	Create workspaces	workspace new
+11	Use remote backend	init -backend-config
+12	Replace an existing VM	apply -replace
+13	Generate dependency graph	graph
+14	Execute Terraform tests	test
+15	Destroy resources	destroy
